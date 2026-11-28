@@ -87,6 +87,7 @@ export function migrate(raw) {
   if (from < 25) upgradeTo25(st);
   if (from < 26) upgradeTo26(st);
   if (from < 27) upgradeTo27(st);
+  if (from < 28) upgradeTo28(st);
   st.version = CONFIG.dataVersion;
   st.app = 'ramki';
   return st;
@@ -149,6 +150,11 @@ function addDefaultEvents(st, ids) {
     const has = st.events.some((e) => e.id === fresh.id || (e.subject === fresh.subject && e.type === fresh.type && e.date === fresh.date));
     if (!has) st.events.push(clone(fresh));
   }
+}
+
+/** Версия 28 (28.11): 9.12 защита домашки по физике и пересказ двух текстов по немецкому (со слов). */
+function upgradeTo28(st) {
+  addDefaultEvents(st, ['ev-phys-defense', 'ev-de-retell']);
 }
 
 /** Версия 27 (19.11): КР №2 по матану перенесли с 26.11 на 3.12. Если дату правили сами — не трогаем. */

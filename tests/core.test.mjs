@@ -16,7 +16,7 @@ import { defaultState, migrate, parseBackup } from '../js/store.js';
 
 const TODAY = '2026-10-17'; // суббота
 // Состояние «как на 17.10» (опрос): без событий, о которых сказали позже, — иначе они сдвигают расчёты, привязанные к этой дате.
-const LATER_EVENTS = new Set(['ev-matlog-kr-2', 'ev-matan-kr-2', 'ev-inf-kr-2', 'ev-phys-kr', 'ev-linal-kr-2', 'ev-matlog-kr-3', 'ev-matan-kr-3', 'ev-phys-kr-2', 'ev-phys-itogi', 'ev-de-kr']);
+const LATER_EVENTS = new Set(['ev-matlog-kr-2', 'ev-matan-kr-2', 'ev-inf-kr-2', 'ev-phys-kr', 'ev-linal-kr-2', 'ev-matlog-kr-3', 'ev-matan-kr-3', 'ev-phys-kr-2', 'ev-phys-itogi', 'ev-de-kr', 'ev-phys-defense', 'ev-de-retell']);
 const surveyState = () => { const st = defaultState(); st.events = st.events.filter((e) => !LATER_EVENTS.has(e.id)); for (const k of ['2026-10-30', '2026-11-02', '2026-11-03']) delete st.dayOverrides[k]; return st; };
 const bank = JSON.parse(readFileSync(new URL('../data/bank.json', import.meta.url), 'utf8'));
 
@@ -979,4 +979,15 @@ test('версия 26 → 27: КР №2 по матану переезжает �
   assert.equal(m.events.find((e) => e.id === 'ev-matan-kr-3').date, '2026-12-03');
   v26.events.find((e) => e.id === 'ev-matan-kr-3').date = '2026-11-30';
   assert.equal(migrate(JSON.parse(JSON.stringify(v26))).events.find((e) => e.id === 'ev-matan-kr-3').date, '2026-11-30', 'своя дата остаётся');
+});
+
+test('версия 27 → 28: 9.12 защита домашки по физике и пересказ текстов по немецкому добавляются один раз', () => {
+  const v27 = defaultState();
+  v27.version = 27;
+  v27.events = v27.events.filter((e) => e.id !== 'ev-phys-defense' && e.id !== 'ev-de-retell');
+  const m = migrate(JSON.parse(JSON.stringify(v27)));
+  assert.ok(m.events.some((e) => e.id === 'ev-phys-defense' && e.date === '2026-12-09'));
+  assert.ok(m.events.some((e) => e.id === 'ev-de-retell' && e.date === '2026-12-09'));
+  const again = migrate(JSON.parse(JSON.stringify(m)));
+  assert.equal(again.events.length, m.events.length, 'повторно не дублируются');
 });
